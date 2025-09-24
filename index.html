@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+    content="Robots Imitating Generated Videos for Scalable Robotic Manipulation with Zero Robot Demos">
+  <meta name="keywords" content="Robotic Manipulation, Foundation Models">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robotic Manipulation by Imitating Generated Videos with Zero Training Demos</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+  <style>
+    /* ensure content sits below the fixed navbar */
+    body {
+      padding-top: 3.5rem;
+    }
+
+    /* 2) grey background, white text, inherit font */
+    nav.navbar {
+      background-color: #808080;
+    }
+
+    nav.navbar .navbar-item,
+    nav.navbar .navbar-burger span {
+      color: #fff;
+      font-family: inherit;
+    }
+
+    nav.navbar .navbar-item:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    /* 3) right-align all sections and rows */
+    section,
+    .rows {
+      text-align: right;
+    }
+
+    @media (max-width: 600px) {
+      .publication-title {
+        font-size: 2rem !important; /* Decrease title size */
+      }
+      .publication-authors,
+      .affiliation {
+        font-size: 1rem !important; /* Increase author/affiliation size */
+      }
+      .content.has-text-justified {
+        margin-left: 1rem;
+        margin-right: 1rem;
+      }
+      #insights,
+      #results {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      #insights .method-image,
+      #results .method-image {
+        max-width: 100% !important; /* This is crucial to override inline styles */
+        width: 100%;
+      }
+      #insights div[style*="text-align: center"],
+      #results div[style*="text-align: center"] {
+        text-align: left !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+
+
+  <script>
+    function updateInteractive() {
+      var task = document.getElementById("interative-menu").value;
+      console.log("interactive", task);
+
+      var genVideo = document.getElementById("generated-video");
+      var html1 = document.getElementById("interactive-html-1");
+
+      if (task.indexOf("kettle") == -1) {
+        genVideo.src = "static/interactive/" + task + "-interactive.mp4";
+        html1.src = "static/interactive/" + task + ".html";
+      } else {
+        genVideo.src = "static/interactive/kettle-interactive.mp4";
+        html1.src = "static/interactive/kettle.html";
+      }
+
+      genVideo.play();
+      robotVideo.play();
+    }
+  </script>
+</head>
+
+<body>
+  <!-- 1) Sticky Navbar -->
+  <nav class="navbar is-fixed-top has-shadow" role="navigation" aria-label="main navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item" href="#">RIGVid</a>
+
+        <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="mainNav">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <div id="mainNav" class="navbar-menu">
+        <div class="navbar-end">
+          <a class="navbar-item" href="#interactive">Visualizations</a>
+          <a class="navbar-item" href="#demonstrations">Demonstrations</a>
+          <a class="navbar-item" href="#embodiment-agnostic">Embod-Agnostic & Bimanual Manip</a>
+          <a class="navbar-item" href="#robustness">Robustness</a>
+          <a class="navbar-item" href="#insights">Insights & Results</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Title, Authors, Affiliation, Links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-fullhd">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">Robotic Manipulation by Imitating Generated Videos Without Physical Demonstrations</h1>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <div class="container is-max-widescreen">
+
+    <!-- Teaser Video and Abstract -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <!-- Teaser Video -->
+        <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+          <figure style="width: 80%; padding-bottom: 10px;">
+            <video id="skill4" controls autoplay loop muted width="100%">
+              <source src="static/videos/teaser.mp4" type="video/mp4">
+            </video>
+          </figure>
+        </div>
+        <section class="section" id="abstract"></section>
+        <h2 class="title is-3">Abstract</h2>
+
+        <div class="content has-text-justified">
+          <!-- Abstract Text -->
+          <p>
+            This work introduces <b>Robots Imitating Generated Videos (RIGVid)</b>, a system that enables robots to perform complex manipulation tasks—such as pouring, wiping, and mixing—purely by <b>imitating AI-generated videos</b>, without requiring any physical demonstrations or robot-specific training. Given a language command and an initial scene image, a <b>video diffusion model generates potential demonstration videos</b>, and a vision-language model (VLM) automatically filters out results that do not follow the command. A 6D pose tracker then extracts object trajectories from the video, and the trajectories are retargeted to the robot in an embodiment-agnostic fashion.
+            Through extensive real-world evaluations, we show that <b>filtered generated videos are as effective as real demonstrations</b>, and that performance improves with generation quality. We also show that <b>relying on generated videos outperforms more compact alternatives such as keypoint prediction using VLMs</b>, and that <b>strong 6D pose tracking outperforms other ways to extract trajectories</b>, such as dense feature point tracking. These findings suggest that videos produced by a state-of-the-art off-the-shelf model can offer an effective source of supervision for robotic manipulation.
+          </p>
+        </div>
+        </section>
+      </div>
+    </div>
+
+
+    <!-- Method Explanation -->
+    <hr class="rounded">
+    <div class="rows">
+      <h2 class="title is-3 has-text-centered">Robot Imitating Generated Videos (RIGVid)</h2>
+      <div style="text-align: center;">
+        <img src="static/images/framework.png" class="method-image" style="max-width: 80%;" />
+      </div>
+      <p class="content has-text-justified">
+        RIGVid eliminates the need for physical demonstrations by leveraging video generation and 6D pose tracking.
+        Given RGBD observations and a language command, it generates a video of the task, predicts depth, and tracks the manipulated object's 6D pose over time. 
+        It is then retargeted to robot for execution. 
+        The approach is embodiment-agnostic, robust to disturbances, and achieves state-of-the-art zero-shot performance. 
+      </p>
+
+    </div>
+
+    <section class="section" id="interactive">
+      <hr class="rounded">
+      <h2 class="title is-3 has-text-centered">Interactive Visualizations</h2>
+      
+      <div class="columns">
+        <div class="column has-text-centered">
+          Visualize Object Trajectory for
+          <div class="select is-small is-rounded">
+            <select id="interative-menu" onchange="updateInteractive()">
+              <option value="pour-kettle" selected="selected">Pour from kettle</option>
+              <option value="ketchup">Upright the ketchup bottle</option>
+              <option value="table">Wipe table</option>
+              <option value="coffee">Drop coffee</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    
+      <div class="columns is-multiline is-vcentered is-variable is-1">
+        <!-- Generated Video and Robot Execution -->
+        <div class="column is-one-half has-text-centered">
+          <video id="generated-video" width="100%" height="100%" controls autoplay loop muted>
+            <source src="static/interactive/kettle-interactive.mp4" type="video/mp4">
+          </video>
+        </div>
+    
+        <!-- Object Trajectory -->
+        <div class="column is-one-half has-text-centered">
+          <iframe id="interactive-html-1" src="static/interactive/kettle.html" width="100%" height="250" frameborder="0"></iframe>
+          <p><strong>Object Trajectory</strong></p>
+        </div>
+      </div>
+    </section>
+
+     <!-- More Demos -->
+     <hr class="rounded">
+     <div class="rows">
+       <section class="section" id="demonstrations">
+         <h2 class="title is-3 has-text-centered">Demonstrations</h2>
+         <!-- TODO: descriptions -->
+         <p class="content has-text-justified"></p>
+ 
+         <!-- Pour Water Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/pour_water.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+ 
+         <!-- Lift Lid Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/lift_lid.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+ 
+         <!-- Place Spatula Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/place_spatula.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+ 
+         <!-- Sweep Trash Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/sweep_trash.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+ 
+         <!-- Clean Table Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/clean_table.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+ 
+         <!-- Iron Shirt Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/iron_shirt.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+
+         <!-- Drop Coffee -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+          <figure style="width: 100%;">
+            <video id="skill3" controls autoplay loop muted width="100%">
+              <source src="static/videos/drop_coffee.mp4" type="video/mp4">
+            </video>
+          </figure>
+        </div>
+ 
+         <!-- Ketchup Upright Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/ketchup_upright.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+ 
+         <!-- Mix Pot Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/mix_pot.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+ 
+         <!-- Pour Ketchup Video
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/pour_ketchup.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div> -->
+ 
+         <!-- Pour Kettle Video -->
+         <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/pour_kettle.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div>
+ 
+         <!-- Unplug Charger Video -->
+         <!-- <div class="row has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+           <figure style="width: 100%;">
+             <video id="skill3" controls autoplay loop muted width="100%">
+               <source src="static/videos/unplug_charger.mp4" type="video/mp4">
+             </video>
+           </figure>
+         </div> -->
+       </section>
+     </div>
+
+
+
+
+    <section class="section" id="embodiment-agnostic">
+  <hr class="rounded">
+  <h3 class="title is-3 has-text-centered">Embodiment-Agnostic & Bimanual Manipulation</h3>
+
+  <div class="container">
+    <div class="columns is-multiline is-variable is-4" style="margin-top: 2rem;">
+      <!-- Row 1: Embodiment-Agnostic -->
+      <div class="column is-half has-text-centered">
+        <figure>
+          <figcaption style="font-size: 0.9em; margin-top: 0.5rem;">Generated video</figcaption>
+          <video controls autoplay loop muted width="100%">
+            <source src="static/videos/embodiment_agnostic_gen.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </div>
+      <div class="column is-half has-text-centered">
+        <figure>
+          <figcaption style="font-size: 0.9em; margin-top: 0.5rem;">Robot execution</figcaption>
+          <video controls autoplay loop muted width="100%">
+            <source src="static/videos/embodiment_agnostic.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </div>
+      <div class="column is-full has-text-centered" style="margin-top: -1rem;margin-bottom: 1rem;">
+        <p style="font-size: 1.1em;">RIGVid execution on XArm7 and Aloha, showcasing embodiment‑agnostic capabilities.</p>
+      </div>
+
+      <!-- Row 2: Bimanual Manipulation -->
+      <div class="column is-half has-text-centered">
+        <figure>
+          <figcaption style="font-size: 0.9em; margin-top: 0.5rem;">Generated video</figcaption>
+          <video controls autoplay loop muted width="100%">
+            <source src="static/videos/bimanual_manip_gen.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </div>
+      <div class="column is-half has-text-centered">
+        <figure>
+          <figcaption style="font-size: 0.9em; margin-top: 0.5rem;">Robot execution</figcaption>
+          <video controls autoplay loop muted width="100%">
+            <source src="static/videos/bimanual_manip.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </div>
+      <div class="column is-full has-text-centered" style="margin-top: -1rem;">
+        <p style="font-size: 1.1em;">RIGVid allows for bimanual manipulation. In this example, it places two shoes simultaneously.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+    <!-- Robustness -->
+    <hr class="rounded">
+    <div class="rows">
+      <section class="section" id="robustness">
+        <h2 class="title is-3 has-text-centered">Robustness</h2>
+
+        <div class="rows">
+          <div class="columns">
+            <div class="column has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+              <figure style="width: 100%;">
+                <video id="human1" controls autoplay loop muted width="100%">
+                  <source src="static/videos/Robustness0_final.mp4" type="video/mp4">
+                </video>
+                <figcaption>Recovery from external pushes.</figcaption>
+              </figure>
+            </div>
+            <div class="column has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+              <figure style="width: 100%;">
+                <video id="human1" controls autoplay loop muted width="100%">
+                  <source src="static/videos/Robustness1_final.mp4" type="video/mp4">
+                </video>
+                <figcaption>Recovery from faulty initial grasp</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Second Row  -->
+          <div class="columns">
+            <div class="column has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+              <div class="row has-text-centered"
+                style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                <figure style="width: 100%;">
+                  <video id="human1" controls autoplay loop muted width="100%">
+                    <source src="static/videos/Robustness2_final.mp4" type="video/mp4">
+                  </video>
+                  <figcaption>Recovery from grasp slips</figcaption>
+                </figure>
+              </div>
+            </div>
+            <div class="column has-text-centered" style="display: flex; justify-content: center; gap: 20px;">
+              <div class="row has-text-centered"
+                style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                <figure style="width: 100%;">
+                  <video id="human1" controls autoplay loop muted width="100%">
+                    <source src="static/videos/Robustness3_final.mp4" type="video/mp4">
+                  </video>
+                  <figcaption>Robustness to visual disturbances</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+
+
+    <hr class="rounded">
+    <section class="section" id="insights">
+      <h2 class="title is-3 has-text-centered" style="margin-bottom: 5rem;">Insights</h2>
+
+      <h3 class="subtitle is-4 has-text-justified"><b>Insight #1: Imitating generated videos can be as good as imitating real videos</b></h3>
+      <div style="text-align: center;">
+      <img src="static/images/real_vs_gen.png" class="method-image" style="max-width: 80%;" />
+      </div>
+
+      <h3 class="subtitle is-4 has-text-justified" style="margin-top: 3rem;"><b>Insight #2: RIGVid outperforms VLM-based zero-shot method</b></h3>
+      <div style="text-align: center;">
+        <img src="static/images/ours_vs_llm.png" class="method-image" style="max-width: 80%;" />
+      </div>
+
+      <h3 class="subtitle is-4 has-text-justified" style="margin-top: 3rem;"><b>Insight #3: Better video generator leads to higher success rate</b></h3>
+      <div style="text-align: center;">
+        <img src="static/images/sora_kling15_kling16.png" class="method-image" style="max-width: 80%;" />
+      </div>
+
+
+    </section>
+    <section class="section" id="results">
+          <!-- Insight #5 -->
+          <hr class="rounded">
+          <h3 class="title is-3 has-text-centered">Results</h3>
+          <h3 class="subtitle is-4 has-text-centered">RIGVid outperforms other video-generation for
+            robotics works</h3>
+
+          <div style="text-align: center;">
+            <img src="static/images/main_result_slanted.png" class="method-image" style="max-width: 100%;" />
+          </div>
+    </section>
+
+    
+
+
+    
+  
+  </div>
+
+  <!-- TODO: BibTeX -->
+  <!-- <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+    </div>
+  </section> -->
+
+  <!-- Footnote -->
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column">
+          <div class="content has-text-centered">
+            <p>
+              Website template borrowed from <a href="https://nerfies.github.io">Nerfies</a>,
+              <a href="https://rekep-robot.github.io">ReKep</a>, and <a href="https://voxposer.github.io/">VoxPoser</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script>
+    // Bulma navbar burger toggle
+    document.addEventListener('DOMContentLoaded', () => {
+      const burgers = Array.prototype.slice.call(document.querySelectorAll('.navbar-burger'), 0);
+      burgers.forEach(b => b.addEventListener('click', () => {
+        const menu = document.getElementById(b.dataset.target);
+        b.classList.toggle('is-active');
+        menu.classList.toggle('is-active');
+      }));
+    });
+  </script>
+</body>
+
+</html>
